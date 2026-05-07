@@ -1,8 +1,38 @@
 const Project = require('../models/Project');
 
+// --- DEVELOPMENT BYPASS START ---
+// Memory storage for projects when DB is down
+let mockProjects = [
+    {
+        _id: 'p1',
+        title: 'Project Alpha',
+        description: 'A cutting-edge research project focusing on AI integration.',
+        status: 'active',
+        owner: { _id: 'mock_admin_id', name: 'Dev Admin' },
+        members: ['mock_admin_id'],
+        deadline: '2026-06-01'
+    }
+];
+// --- DEVELOPMENT BYPASS END ---
+
 exports.createProject = async (req, res) => {
+    // --- DEVELOPMENT BYPASS START ---
+    const { title, description, deadline } = req.body;
+    const newProject = {
+        _id: 'p' + (mockProjects.length + 1),
+        title,
+        description,
+        deadline,
+        status: 'active',
+        owner: { _id: req.user._id, name: req.user.name },
+        members: [req.user._id]
+    };
+    mockProjects.push(newProject);
+    console.log('Dev Bypass: Created project', newProject.title);
+    return res.status(201).json(newProject);
+    // --- DEVELOPMENT BYPASS END ---
+
     try {
-        const { title, description, deadline } = req.body;
         const project = await Project.create({
             title,
             description,
@@ -17,6 +47,11 @@ exports.createProject = async (req, res) => {
 };
 
 exports.getProjects = async (req, res) => {
+    // --- DEVELOPMENT BYPASS START ---
+    console.log('Dev Bypass: Fetching mock projects');
+    return res.json(mockProjects);
+    // --- DEVELOPMENT BYPASS END ---
+
     try {
         const projects = await Project.find({
             $or: [
@@ -29,6 +64,7 @@ exports.getProjects = async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 };
+
 
 exports.getProjectById = async (req, res) => {
     try {

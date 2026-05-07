@@ -1,5 +1,5 @@
-import React from 'react';
-import { useGetProjectsQuery } from '../../services/api';
+import React, { useState } from 'react';
+import { useGetProjectsQuery, useCreateProjectMutation } from '../../services/api';
 import { LayoutDashboard, Briefcase, CheckSquare, Clock } from 'lucide-react';
 
 const StatCard = ({ title, value, icon, color }) => (
@@ -16,6 +16,20 @@ const StatCard = ({ title, value, icon, color }) => (
 
 const Overview = () => {
     const { data: projects, isLoading } = useGetProjectsQuery();
+    const [createProject] = useCreateProjectMutation();
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [formData, setFormData] = useState({ title: '', description: '', deadline: '' });
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        try {
+            await createProject(formData).unwrap();
+            setIsModalOpen(false);
+            setFormData({ title: '', description: '', deadline: '' });
+        } catch (err) {
+            alert('Failed to create project: ' + err.data?.message);
+        }
+    };
 
     if (isLoading) return <div style={{ color: 'white' }}>Loading dashboard...</div>;
 
@@ -40,7 +54,7 @@ const Overview = () => {
             <section>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
                     <h2 style={{ fontSize: '1.5rem' }}>Recent Projects</h2>
-                    <button className="btn-primary">New Project</button>
+                    <button className="btn-primary" onClick={() => setIsModalOpen(true)}>New Project</button>
                 </div>
                 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.5rem' }}>
@@ -66,6 +80,49 @@ const Overview = () => {
                     ))}
                 </div>
             </section>
+
+            {isModalOpen && (
+                <div style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', background: 'rgba(0,0,0,0.8)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000 }}>
+                    <div className="glass" style={{ width: '450px', padding: '2rem', borderRadius: '24px' }}>
+                        <h2 style={{ marginBottom: '1.5rem' }}>Create New Project</h2>
+                        <form onSubmit={handleSubmit}>
+                            <div style={{ marginBottom: '1rem' }}>
+                                <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-muted)' }}>Project Title</label>
+                                <input 
+                                    type="text" 
+                                    required
+                                    value={formData.title}
+                                    onChange={(e) => setFormData({...formData, title: e.target.value})}
+                                    placeholder="Enter project name"
+                                />
+                            </div>
+                            <div style={{ marginBottom: '1rem' }}>
+                                <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-muted)' }}>Description</label>
+                                <textarea 
+                                    required
+                                    value={formData.description}
+                                    onChange={(e) => setFormData({...formData, description: e.target.value})}
+                                    placeholder="Briefly describe the project"
+                                    style={{ height: '100px' }}
+                                />
+                            </div>
+                            <div style={{ marginBottom: '2rem' }}>
+                                <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-muted)' }}>Deadline</label>
+                                <input 
+                                    type="date" 
+                                    required
+                                    value={formData.deadline}
+                                    onChange={(e) => setFormData({...formData, deadline: e.target.value})}
+                                />
+                            </div>
+                            <div style={{ display: 'flex', gap: '1rem' }}>
+                                <button type="button" onClick={() => setIsModalOpen(false)} style={{ flex: 1, background: 'rgba(255,255,255,0.05)', color: 'white' }}>Cancel</button>
+                                <button type="submit" className="btn-primary" style={{ flex: 1 }}>Create Project</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
