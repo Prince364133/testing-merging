@@ -14,9 +14,23 @@ const protect = async (req, res, next) => {
 
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        
+        // --- DEVELOPMENT BYPASS START ---
+        if (decoded.id === 'mock_admin_id') {
+            req.user = {
+                _id: 'mock_admin_id',
+                name: 'Dev Admin',
+                email: 'admin@example.com',
+                role: 'admin'
+            };
+            return next();
+        }
+        // --- DEVELOPMENT BYPASS END ---
+
         req.user = await User.findById(decoded.id).select('-password');
         next();
     } catch (error) {
+
         console.error(error);
         res.status(401).json({ message: 'Not authorized, token failed' });
     }

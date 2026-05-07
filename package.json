@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "concurrently \"cd server && pnpm run dev\" \"cd client && pnpm run dev\"",
+    "dev": "concurrently \"cd server && npm.cmd run dev\" \"cd client && npm.cmd run dev\"",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

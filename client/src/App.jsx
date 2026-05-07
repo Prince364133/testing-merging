@@ -5,6 +5,8 @@ import DashboardLayout from './components/Layout/DashboardLayout';
 import Login from './pages/Auth/Login';
 import Signup from './pages/Auth/Signup';
 import Overview from './pages/Dashboard/Overview';
+import Tasks from './pages/Dashboard/Tasks';
+
 
 const PrivateRoute = ({ children }) => {
     const { token } = useSelector((state) => state.auth);
@@ -26,7 +28,16 @@ function App() {
                     </PrivateRoute>
                 } />
 
+                <Route path="/tasks" element={
+                    <PrivateRoute>
+                        <DashboardLayout>
+                            <Tasks />
+                        </DashboardLayout>
+                    </PrivateRoute>
+                } />
+
                 {/* Add more routes here */}
+
                 <Route path="/projects" element={
                     <PrivateRoute>
                         <DashboardLayout>
